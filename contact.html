@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Contact | Faiz Fitrie</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body data-page="contact">
+  <div id="site-header"></div>
+
+  <main id="main" class="container">
+    <div class="page-head">
+      <nav class="breadcrumb" aria-label="Breadcrumb"><a href="index.html">Home</a> / <span aria-current="page">Contact</span></nav>
+      <div class="eyebrow">07 · Contact</div>
+      <h1>Let's <span class="grad">talk</span></h1>
+      <p class="lead">Internship offers, project ideas or just a hello are all welcome. I usually reply within 24 hours.</p>
+    </div>
+
+    <section class="contact-grid">
+      <div>
+        <div class="card reveal">
+          <div class="avail" style="margin-bottom:8px"><span class="status-dot"></span> Available for industrial training 2027</div>
+          <div class="contact-item">
+            <div class="card-icon" data-icon="mail"></div>
+            <div><small>Email</small><a href="mailto:faizfitriq@gmail.com">faizfitriq@gmail.com</a></div>
+            <button class="icon-btn" data-copy="faizfitriq@gmail.com" data-copy-label="Email" aria-label="Copy email" data-icon="copy" title="Copy"></button>
+          </div>
+          <div class="contact-item">
+            <div class="card-icon violet" data-icon="linkedin"></div>
+            <div><small>LinkedIn</small><a href="https://www.linkedin.com/in/faiz-fitrie-alias-b155481a2/" target="_blank" rel="noopener">in/faiz-fitrie-alias</a></div>
+          </div>
+          <div class="contact-item">
+            <div class="card-icon" data-icon="github"></div>
+            <div><small>GitHub</small><a href="https://github.com/Misotheist" target="_blank" rel="noopener">github.com/Misotheist</a></div>
+          </div>
+          <div class="contact-item">
+            <div class="card-icon violet" data-icon="behance"></div>
+            <div><small>Behance</small><b class="muted">Coming soon</b></div>
+          </div>
+          <div class="contact-item">
+            <div class="card-icon green" data-icon="pin"></div>
+            <div><small>Based in</small><b>UTeM, Durian Tunggal, Melaka</b></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card reveal">
+        <h2 style="font-size:1.5rem">Send a message</h2>
+        <p class="muted" style="font-size:.93rem">Please fill in every box. When you click the button, your email app opens with the message ready, and you just press Send.</p>
+        <form id="contact-form" novalidate>
+          <div class="grid g2" style="gap:14px">
+            <div class="field"><label for="f-name">Your name</label><input id="f-name" name="name" autocomplete="name" placeholder="e.g. Aisyah Rahman"><div class="err">Please enter your name.</div></div>
+            <div class="field"><label for="f-email">Your email</label><input id="f-email" name="email" type="email" autocomplete="email" placeholder="you@company.com"><div class="err">Please check your email address. It should look like name@example.com.</div></div>
+          </div>
+          <div class="field"><label for="f-topic">What is it about?</label>
+            <select id="f-topic" name="topic"><option value="">Choose a topic…</option><option>Internship opportunity</option><option>Project collaboration</option><option>Freelance network setup</option><option>Just saying hi</option></select>
+            <div class="err">Please choose a topic.</div></div>
+          <div class="field"><label for="f-msg">Your message <span class="counter" id="count">0 / 500</span></label><textarea id="f-msg" name="message" maxlength="500" placeholder="Hi Faiz, …"></textarea><div class="err">Please write a little more (at least 10 characters).</div></div>
+          <button class="btn btn-primary" type="submit">Open in my email app &rarr;</button>
+          <div class="plain" id="after-send" role="status" hidden><b>Did your email app open?</b><p>If not, copy your message and send it to faizfitriq@gmail.com. <button class="btn btn-ghost" id="copy-msg" type="button">Copy my message</button></p></div>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <div id="site-footer"></div>
+  <script src="js/main.js"></script>
+  <script>
+    const form = document.getElementById("contact-form"), msg = document.getElementById("f-msg");
+    msg.addEventListener("input", () => (document.getElementById("count").textContent = `${msg.value.length} / 500`));
+    const rules = {
+      "f-name": v => v.trim().length > 1,
+      "f-email": v => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v),
+      "f-topic": v => !!v,
+      "f-msg": v => v.trim().length >= 10
+    };
+    Object.keys(rules).forEach(id => (document.getElementById(id).closest(".field").querySelector(".err").id = id + "-err"));
+    Object.keys(rules).forEach(id => document.getElementById(id).addEventListener("input", e => { if (e.target.closest(".field").classList.contains("invalid")) check(id); }));
+    Object.keys(rules).forEach(id => document.getElementById(id).addEventListener("blur", e => check(id)));
+    function check(id) { const el = document.getElementById(id), ok = rules[id](el.value); el.closest(".field").classList.toggle("invalid", !ok); el.setAttribute("aria-describedby", id + "-err"); el.setAttribute("aria-invalid", String(!ok)); return ok; }
+    document.getElementById("copy-msg").addEventListener("click", () => copyText(msg.value, "Message"));
+    form.addEventListener("submit", e => {
+      e.preventDefault();
+      const bad = Object.keys(rules).filter(id => !check(id));
+      if (bad.length) { document.getElementById(bad[0]).focus(); toast(bad.length === 1 ? "One box still needs your attention" : `${bad.length} boxes still need your attention`); return; }
+      const f = new FormData(form);
+      const body = encodeURIComponent(`${f.get("message")}\n\nFrom: ${f.get("name")} <${f.get("email")}>`);
+      location.href = `mailto:faizfitriq@gmail.com?subject=${encodeURIComponent("[Portfolio] " + f.get("topic"))}&body=${body}`;
+      toast("Opening your email app…"); document.getElementById("after-send").hidden = false;
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Projects | Faiz Fitrie</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body data-page="projects">
+  <div id="site-header"></div>
+
+  <main id="main" class="container">
+    <div class="page-head">
+      <nav class="breadcrumb" aria-label="Breadcrumb"><a href="index.html">Home</a> / <span aria-current="page">Projects</span></nav>
+      <div class="eyebrow">04 · Work produced</div>
+      <h1>Things I've <span class="grad">built</span></h1>
+      <p class="lead">Click any project to see what it does, what I worked on and what I learned. You don't need a technical background: each one starts with a plain explanation.</p>
+    </div>
+
+    <div class="filters" role="toolbar" aria-label="Filter projects">
+      <button class="chip" aria-pressed="true" data-filter="all">All <span class="mono" data-n="all"></span></button>
+      <button class="chip" aria-pressed="false" data-filter="networking">Networking <span class="mono" data-n="networking"></span></button>
+      <button class="chip" aria-pressed="false" data-filter="security">Security <span class="mono" data-n="security"></span></button>
+      <button class="chip" aria-pressed="false" data-filter="systems">Systems <span class="mono" data-n="systems"></span></button>
+      <button class="chip" aria-pressed="false" data-filter="software">Software <span class="mono" data-n="software"></span></button>
+      <button class="chip" aria-pressed="false" data-filter="web">Web &amp; Design <span class="mono" data-n="web"></span></button>
+      <label class="search"><span class="sr" hidden>Search projects</span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input id="q" type="search" placeholder="Search, e.g. library, Java" aria-label="Search projects">
+      </label>
+    </div>
+
+    <div class="grid g3" id="project-grid"></div>
+    <p class="empty" id="empty" role="status">No project matches your search. <button class="btn btn-ghost" id="show-all" type="button">Show all projects</button></p>
+  </main>
+
+  <div class="modal-backdrop" id="modal" role="dialog" aria-modal="true" aria-labelledby="m-title">
+    <div class="modal">
+      <button class="icon-btn close" id="m-close" aria-label="Close details">&#10005;</button>
+      <figure class="m-video">
+        <video id="m-video" controls muted playsinline preload="metadata"></video>
+        <figcaption>10-second video. No sound, captions are on screen.</figcaption>
+      </figure>
+      <div class="content">
+        <div class="mono accent" id="m-meta" style="font-size:.8rem"></div>
+        <h2 id="m-title" style="font-size:1.6rem"></h2>
+        <div class="plain"><b>In simple terms</b><p id="m-plain"></p></div>
+        <p id="m-desc" class="muted"></p>
+        <dl class="kv" id="m-kv"></dl>
+        <h4 style="margin:18px 0 6px">Key work <small class="muted">(technical details)</small></h4>
+        <ul id="m-points" class="muted" style="padding-left:18px;margin:0"></ul>
+        <h4 style="margin:18px 0 6px">What I learned</h4>
+        <p id="m-learn" class="muted" style="margin:0"></p>
+      </div>
+    </div>
+  </div>
+
+  <div id="site-footer"></div>
+  <script src="js/main.js"></script>
+  <script>
+    const PROJECTS = [
+      { id: "lan", cat: "networking", title: "Company XYZ Enterprise LAN", course: "BITS 2323 Local Area Network", year: "2026", role: "Group member, Group D (6 students)",
+        tools: ["GNS3", "Cisco IOS", "VLSM", "VLAN", "STP", "EtherChannel (LACP)", "SSH"],
+        plain: "We designed a full office network for a made-up company, so that students, staff and IT each have their own separate, secure space.",
+        desc: "A complete enterprise LAN for a fictional company, built in GNS3 with one router and three switches, and separate STUDENT, STAFF, IT and Management VLANs.",
+        points: ["Divided 10.0.0.0/8 into 20 subnets and used VLSM to size each VLAN: /23 for 500 students, /25 for 100 staff, /27 for 30 IT users and /29 for management.", "Configured 802.1Q trunks and router-on-a-stick inter-VLAN routing with four sub-interfaces.", "Controlled the STP root election (SW2 priority 4096) so the redundant SW3 link blocks exactly as designed.", "Bundled two links into an LACP EtherChannel trunk for more bandwidth to the server.", "Enabled SSH version 2 on the router and authenticated Telnet on the switch management VLAN."],
+        learn: "A clear addressing plan and step-by-step verification (show commands and ping tests) make a complex network easy to build and to debug.", topo: "lan" },
+      { id: "services", cat: "systems", title: "Linux Network Services Server", course: "BITS 2323 Local Area Network", year: "2026", role: "Group member, Group D (6 students)",
+        tools: ["Ubuntu Server", "VMware", "ISC DHCP", "BIND9 DNS", "Apache2", "TFTP"],
+        plain: "We set up the computer at the heart of the network. It gives every device an address, turns website names into locations and hosts the company website.",
+        desc: "The main server of the Company XYZ network: an Ubuntu virtual machine that provides DHCP, DNS, web and TFTP backup services to every VLAN.",
+        points: ["Set up ISC DHCP to give addresses to the STUDENT and STAFF VLANs through the router's ip helper-address.", "Created the groupd.com DNS zone in BIND9 and checked it with named-checkzone and dig.", "Hosted the company website on Apache2, reachable at www.groupd.com.", "Backed up the router and switch configurations to the server with TFTP."],
+        learn: "Network services depend on each other: DNS, DHCP and the web server only work together when every address and option is consistent.", topo: "server" },
+      { id: "l2sec", cat: "security", title: "Layer 2 Security Hardening", course: "BITS 2323 Local Area Network", year: "2026", role: "Group member, Group D (6 students)",
+        tools: ["Port security", "Sticky MAC", "BPDU Guard", "PortFast", "Native VLAN 999"],
+        plain: "We locked down the network so strangers can't plug in a device and spy on it or knock it offline.",
+        desc: "Two mitigations each for CAM table overflow and VLAN hopping attacks, applied to the switches of the Company XYZ network.",
+        points: ["Limited each access port to a set number of MAC addresses, with violation mode set to shutdown.", "Used sticky MAC learning so only the known device can use each port.", "Moved the native VLAN to unused VLAN 999 and restricted trunks to the VLANs in use.", "Set end-device ports to static access mode and shut down all unused ports in VLAN 999.", "Enabled PortFast and BPDU Guard on access ports to block rogue switches."],
+        learn: "Most Layer 2 attacks are stopped by simple, consistent switch settings applied to every port.", topo: "l2sec" },
+      { id: "hikmah", cat: "software", title: "UTeM HikmahSpace", course: "BITP 3113 Object-Oriented Programming", year: "2026", role: "Group member, Group 4 (3 students)",
+        tools: ["Java", "Swing", "MVC", "MySQL", "JFreeChart", "OpenPDF", "FlatLaf"],
+        plain: "We made an app that lets students book rooms in the UTeM library. It shows which rooms are free on a map and suggests the best fit.",
+        desc: "A Java desktop application for booking rooms at Perpustakaan Laman Hikmah, UTeM's main library, with an interactive floor map, automatic rule checks and usage analytics.",
+        points: ["Built with the Model-View-Controller pattern on a MySQL database with four linked tables (users, rooms, equipment, bookings).", "Interactive floor map of Levels 2–4 with live room status: free, booked or equipment under maintenance.", "Rule engine for the library guidebook: opening hours, Friday prayer break, 2-hour limit and group sizes.", "Smart Recommender that ranks free rooms by best fit for the group size.", "Admin dashboard with JFreeChart charts, and PDF booking slips and monthly reports with OpenPDF."],
+        learn: "Object-oriented design and the MVC pattern keep a large application organised and easy to extend.", topo: "floormap" },
+      { id: "portfolio", cat: "web", title: "This Digital Portfolio", course: "BITM 2313 Human-Computer Interaction", year: "2026", role: "Designer & developer (individual)",
+        tools: ["HTML5", "CSS3", "JavaScript", "SVG", "Web Speech API"],
+        plain: "The website you are looking at now. I designed and coded it from scratch to be easy and enjoyable to use.",
+        desc: "A seven-page, responsive portfolio website built from scratch. It applies HCI principles: consistency, visibility, feedback, affordance and accessibility.",
+        points: ["Organised content into a flat, seven-page site structure with navigation that stays visible on every page.", "Designed a 'network topology' theme with a dark/light mode.", "Added several interaction styles: menus, direct manipulation, form fill-in and a command palette."],
+        learn: "Good UI is not decoration. It is about reducing the user's effort to find what they need.", topo: "web" }
+    ];
+
+    // --- SVG thumbnails drawn as mini network diagrams ---
+    function thumb(type) {
+      const R = (x, y, l) => `<g><circle cx="${x}" cy="${y}" r="16" fill="var(--surface)" stroke="var(--accent)" stroke-width="3"/><path d="M${x - 7} ${y}h14M${x} ${y - 7}v14" stroke="var(--accent)" stroke-width="2.5"/>${l ? `<text x="${x}" y="${y + 32}" text-anchor="middle" font-size="12" fill="var(--muted)" font-family="Consolas">${l}</text>` : ""}</g>`;
+      const S = (x, y, l) => `<g><rect x="${x - 18}" y="${y - 10}" width="36" height="20" rx="4" fill="var(--surface)" stroke="var(--accent-2)" stroke-width="3"/><path d="M${x - 9} ${y}h18" stroke="var(--accent-2)" stroke-width="2"/>${l ? `<text x="${x}" y="${y + 26}" text-anchor="middle" font-size="12" fill="var(--muted)" font-family="Consolas">${l}</text>` : ""}</g>`;
+      const P = (x, y) => `<g><rect x="${x - 10}" y="${y - 8}" width="20" height="14" rx="2" fill="var(--surface)" stroke="var(--ok)" stroke-width="2"/><path d="M${x - 5} ${y + 10}h10" stroke="var(--ok)" stroke-width="2"/></g>`;
+      const L = (a, b, c, d, dash) => `<line x1="${a}" y1="${b}" x2="${c}" y2="${d}" stroke="var(--border)" stroke-width="3" ${dash ? 'stroke-dasharray="6 5"' : ""}/>`;
+      let g = "";
+      if (type === "campus") g = L(160, 40, 80, 100) + L(160, 40, 240, 100) + L(80, 100, 240, 100, 1) + L(80, 100, 40, 150) + L(80, 100, 120, 150) + L(240, 100, 200, 150) + L(240, 100, 280, 150) + R(160, 40, "CORE") + S(80, 100) + S(240, 100) + P(40, 155) + P(120, 155) + P(200, 155) + P(280, 155);
+      if (type === "vlan") g = L(160, 45, 160, 95) + L(160, 95, 70, 150) + L(160, 95, 160, 150) + L(160, 95, 250, 150) + R(160, 45, "R1") + S(160, 95, "") + `<text x="70" y="178" text-anchor="middle" font-size="12" fill="var(--accent)" font-family="Consolas">VLAN10</text><text x="160" y="178" text-anchor="middle" font-size="12" fill="var(--accent)" font-family="Consolas">VLAN20</text><text x="250" y="178" text-anchor="middle" font-size="12" fill="var(--accent)" font-family="Consolas">VLAN30</text>` + P(70, 150) + P(160, 150) + P(250, 150);
+      if (type === "packets") { g = L(40, 90, 280, 90); for (let i = 0; i < 9; i++) g += `<rect x="${50 + i * 25}" y="${80 - (i % 3) * 3}" width="16" height="20" rx="3" fill="${i % 3 === 0 ? "var(--accent-2)" : "var(--accent)"}" opacity="${.45 + (i % 4) * .15}"/>`; g += `<text x="40" y="135" font-size="12.5" fill="var(--muted)" font-family="Consolas">SYN → SYN-ACK → ACK</text><text x="40" y="55" font-size="12.5" fill="var(--ok)" font-family="Consolas">tcp.port == 443</text>`; }
+      if (type === "server") g = `<rect x="115" y="35" width="90" height="120" rx="8" fill="var(--surface)" stroke="var(--accent)" stroke-width="3"/>` + [0, 1, 2].map(i => `<rect x="127" y="${50 + i * 33}" width="66" height="22" rx="4" fill="none" stroke="var(--border)" stroke-width="2"/><circle cx="182" cy="${61 + i * 33}" r="3.5" fill="var(--ok)"/>`).join("") + ["DHCP", "DNS", "HTTP", "TFTP"].map((s, i) => `<text x="225" y="${62 + i * 24}" font-size="12.5" fill="var(--muted)" font-family="Consolas"><tspan fill="var(--ok)">●</tspan> ${s}</text>`).join("");
+      if (type === "firewall") g = L(40, 95, 280, 95) + L(160, 95, 160, 155) + R(40, 95, "WAN") + `<rect x="135" y="72" width="50" height="46" rx="8" fill="var(--surface)" stroke="var(--danger)" stroke-width="3"/><path d="M145 85h30M145 95h30M145 105h30M155 75v10M165 85v10M155 95v10M165 105v10" stroke="var(--danger)" stroke-width="2"/>` + S(280, 95, "LAN") + S(160, 160, "DMZ");
+      if (type === "l2sec") { g = `<rect x="50" y="70" width="220" height="50" rx="8" fill="var(--surface)" stroke="var(--accent-2)" stroke-width="3"/><text x="62" y="62" font-size="12" fill="var(--muted)" font-family="Consolas">switchport port-security</text>`; for (let i = 0; i < 8; i++) { const bad = i === 5, off = i > 5; g += `<rect x="${64 + i * 25}" y="84" width="18" height="16" rx="2" fill="${off ? "var(--border)" : bad ? "var(--danger)" : "var(--ok)"}" opacity=".9"/>`; } g += `<path d="M160 135v-6a10 10 0 0 1 20 0v6" fill="none" stroke="var(--accent)" stroke-width="3"/><rect x="152" y="135" width="36" height="28" rx="4" fill="var(--accent)"/><text x="50" y="140" font-size="11.5" fill="var(--muted)" font-family="Consolas">native vlan 999</text><text x="194" y="152" font-size="11.5" fill="var(--danger)" font-family="Consolas">violation→shutdown</text>`; }
+      if (type === "lan") g = L(160, 30, 85, 95, 1) + L(160, 30, 235, 95) + `<line x1="103" y1="92" x2="217" y2="92" stroke="var(--accent-2)" stroke-width="3"/><line x1="103" y1="99" x2="217" y2="99" stroke="var(--accent-2)" stroke-width="3"/><text x="160" y="88" text-anchor="middle" font-size="11.5" fill="var(--accent-2)" font-family="Consolas">Po1 LACP</text><text x="116" y="62" font-size="14" fill="var(--danger)" font-family="Consolas">×</text>` + L(30, 95, 67, 95) + L(85, 105, 45, 155) + L(85, 105, 90, 155) + L(85, 105, 135, 155) + L(235, 105, 210, 155) + L(235, 105, 275, 155) + R(30, 95, "R1") + S(160, 30, "SW3") + S(85, 95, "") + S(235, 95, "") + P(45, 160) + P(90, 160) + P(135, 160) + `<rect x="200" y="148" width="18" height="24" rx="2" fill="var(--surface)" stroke="var(--ok)" stroke-width="2"/>` + P(275, 160) + `<text x="90" y="185" text-anchor="middle" font-size="11.5" fill="var(--muted)" font-family="Consolas">VLAN 10 · 20 · 30</text>`;
+      if (type === "floormap") { g = `<rect x="40" y="25" width="240" height="140" rx="6" fill="var(--surface)" stroke="var(--border)" stroke-width="2"/><text x="52" y="42" font-size="12" fill="var(--muted)" font-family="Consolas">LAMAN HIKMAH · LEVEL 3</text>`; const cols = ["var(--ok)", "var(--danger)", "var(--ok)", "var(--warn)", "var(--ok)"]; for (let i = 0; i < 5; i++) g += `<rect x="${150 + i * 24}" y="52" width="20" height="20" rx="2" fill="${cols[i]}" opacity=".85"/>`; for (let i = 0; i < 6; i++) g += `<rect x="${55 + (i % 3) * 30}" y="${105 + Math.floor(i / 3) * 28}" width="26" height="24" rx="2" fill="${i === 1 ? "var(--warn)" : i === 4 ? "var(--danger)" : "var(--ok)"}" opacity=".85"/>`; g += `<rect x="55" y="52" width="80" height="44" rx="3" fill="var(--accent)" opacity=".35"/><rect x="160" y="85" width="105" height="70" rx="3" fill="var(--accent-2)" opacity=".3"/><text x="212" y="124" text-anchor="middle" font-size="11.5" fill="var(--text)" font-family="Consolas">Room Inspector</text>`; }
+      if (type === "web") g = `<rect x="50" y="30" width="220" height="135" rx="10" fill="var(--surface)" stroke="var(--accent)" stroke-width="3"/><path d="M50 52h220" stroke="var(--border)" stroke-width="2"/><circle cx="64" cy="41" r="3.5" fill="var(--danger)"/><circle cx="76" cy="41" r="3.5" fill="var(--warn)"/><circle cx="88" cy="41" r="3.5" fill="var(--ok)"/><rect x="66" y="66" width="90" height="12" rx="4" fill="var(--accent)"/><rect x="66" y="86" width="130" height="7" rx="3" fill="var(--border)"/><rect x="66" y="99" width="110" height="7" rx="3" fill="var(--border)"/>` + [0, 1, 2].map(i => `<rect x="${66 + i * 62}" y="118" width="54" height="34" rx="5" fill="none" stroke="var(--accent-2)" stroke-width="2"/>`).join("");
+      return `<svg viewBox="0 0 320 190" preserveAspectRatio="xMidYMid meet" aria-hidden="true">${g}</svg>`;
+    }
+
+    const grid = document.getElementById("project-grid");
+    const CAT = { networking: "Networking", security: "Security", systems: "Systems", software: "Software", web: "Web & Design" };
+    grid.innerHTML = PROJECTS.map(p => `
+      <article class="card hover project" data-id="${p.id}" data-cat="${p.cat}" tabindex="0" role="button" aria-label="Open details for ${p.title}">
+        <div class="thumb">${thumb(p.topo)}</div>
+        <div class="body">
+          <div class="meta"><span>${CAT[p.cat]} · ${p.year}</span><span class="vid-badge">&#9654; 10-sec video</span></div>
+          <h3>${p.title}</h3>
+          <p class="muted">${p.plain}</p>
+          <div>${p.tools.slice(0, 3).map(t => `<span class="tag">${t}</span>`).join("")}</div>
+          <div class="foot"><small class="muted">${p.course}</small><span class="open">See details &rarr;</span></div>
+        </div>
+      </article>`).join("");
+
+    // counts on chips
+    document.querySelectorAll("[data-n]").forEach(s => {
+      const c = s.dataset.n === "all" ? PROJECTS.length : PROJECTS.filter(p => p.cat === s.dataset.n).length;
+      s.textContent = `(${c})`;
+    });
+
+    // filter + search
+    let filter = "all";
+    const q = document.getElementById("q");
+    function apply() {
+      const term = q.value.toLowerCase().trim(); let shown = 0;
+      grid.querySelectorAll(".project").forEach(el => {
+        const p = PROJECTS.find(x => x.id === el.dataset.id);
+        const hay = (p.title + " " + p.plain + p.desc + p.tools.join(" ") + p.course).toLowerCase();
+        const ok = (filter === "all" || p.cat === filter) && (!term || hay.includes(term));
+        el.classList.toggle("hide", !ok); if (ok) { shown++; el.classList.add("in"); }
+      });
+      document.getElementById("empty").style.display = shown ? "none" : "block";
+    }
+    document.querySelectorAll(".chip").forEach(ch => ch.addEventListener("click", () => {
+      document.querySelectorAll(".chip").forEach(c => c.setAttribute("aria-pressed", "false"));
+      ch.setAttribute("aria-pressed", "true"); filter = ch.dataset.filter; apply();
+    }));
+    q.addEventListener("input", apply);
+    document.getElementById("show-all").addEventListener("click", () => { q.value = ""; document.querySelector('.chip[data-filter="all"]').click(); q.focus(); });
+
+    // modal
+    const modal = document.getElementById("modal"), video = document.getElementById("m-video");
+    let lastFocus;
+    function openModal(id) {
+      const p = PROJECTS.find(x => x.id === id); lastFocus = document.activeElement;
+      video.poster = `assets/videos/${p.id}.jpg`; video.src = `assets/videos/${p.id}.mp4`; video.setAttribute("aria-label", `10-second video about ${p.title}`);
+      document.getElementById("m-meta").textContent = `${CAT[p.cat]} · ${p.year}`;
+      document.getElementById("m-title").textContent = p.title;
+      document.getElementById("m-plain").textContent = p.plain;
+      document.getElementById("m-desc").textContent = p.desc;
+      document.getElementById("m-kv").innerHTML = `<dt>Course</dt><dd>${p.course}</dd><dt>My role</dt><dd>${p.role}</dd><dt>Tools</dt><dd>${p.tools.map(t => `<span class="tag">${t}</span>`).join("")}</dd>`;
+      document.getElementById("m-points").innerHTML = p.points.map(x => `<li>${x}</li>`).join("");
+      document.getElementById("m-learn").textContent = p.learn;
+      modal.classList.add("open"); document.body.style.overflow = "hidden"; modal.querySelector(".modal").scrollTop = 0; document.getElementById("m-close").focus();
+    }
+    function closeModal() { video.pause(); modal.classList.remove("open"); document.body.style.overflow = ""; lastFocus && lastFocus.focus(); }
+    grid.addEventListener("click", e => { const c = e.target.closest(".project"); if (c) openModal(c.dataset.id); });
+    grid.addEventListener("keydown", e => { const c = e.target.closest(".project"); if (c && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); openModal(c.dataset.id); } });
+    document.getElementById("m-close").addEventListener("click", closeModal);
+    modal.addEventListener("click", e => { if (e.target === modal) closeModal(); });
+    document.addEventListener("keydown", e => { if (!modal.classList.contains("open")) return; if (e.key === "Escape") closeModal(); });
+    // keep keyboard focus inside the open dialog (Close button and video controls)
+    document.addEventListener("focusin", e => { if (modal.classList.contains("open") && !modal.contains(e.target)) document.getElementById("m-close").focus(); });
+
+    // Screenshot helper: ?open=<id> shows a project's details panel
+    const openId = new URLSearchParams(location.search).get("open");
+    if (openId) openModal(openId);
+  </script>
+</body>
+</html>
